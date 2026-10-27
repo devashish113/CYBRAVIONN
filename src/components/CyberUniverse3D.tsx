@@ -1380,9 +1380,7 @@ export const CyberUniverse3D: React.FC<CyberUniverse3DProps> = ({ currentView = 
       window.addEventListener('scroll', handleWindowScroll, { passive: true });
     }
 
-    const handleMouseMove = (e: MouseEvent) => {
-      targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-      targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    const handleMouseMove = () => {
       wakeUpLoop();
     };
 
@@ -1492,21 +1490,17 @@ export const CyberUniverse3D: React.FC<CyberUniverse3DProps> = ({ currentView = 
         }
       }
 
-      // Smooth scroll progress & mouse interpolation
+      // Smooth scroll progress interpolation
       currentScrollProgress += (targetScrollProgress - currentScrollProgress) * 0.08;
-      mouseX += (targetMouseX - mouseX) * 0.05;
-      mouseY += (targetMouseY - mouseY) * 0.05;
 
       updateCameraTarget(currentScrollProgress);
       currentCameraPos.lerp(scratchTarget.pos, 0.09);
       currentCameraLook.lerp(scratchTarget.look, 0.09);
 
       camera.position.copy(currentCameraPos);
-      camera.position.x += mouseX * 0.4;
-      camera.position.y -= mouseY * 0.3;
       camera.lookAt(currentCameraLook);
 
-      // --- Globe 1 Animation & Sync ---
+      // --- Globe 1 Animation & Sync (Independent natural rotation & orbit) ---
       globeGroup.rotation.y = elapsed * 0.10 + currentScrollProgress * Math.PI;
       globeGroup.rotation.x = currentScrollProgress * 0.5;
       wireSphere.rotation.x = elapsed * 0.04;
@@ -1515,8 +1509,6 @@ export const CyberUniverse3D: React.FC<CyberUniverse3DProps> = ({ currentView = 
       scratchGlobe1TargetPos.copy(scratchTarget.globePos);
       scratchGlobe1TargetPos.x += responsiveOffset1X;
       globeGroup.position.lerp(scratchGlobe1TargetPos, 0.08);
-      globeGroup.position.x += mouseX * 0.2;
-      globeGroup.position.y -= mouseY * 0.15;
       globeGroup.scale.setScalar(scratchTarget.globeScale * responsiveScale1);
 
       // --- Globe 2 (Twin Defense Core) Animation & Sync ---
@@ -1528,8 +1520,6 @@ export const CyberUniverse3D: React.FC<CyberUniverse3DProps> = ({ currentView = 
       scratchGlobe2TargetPos.copy(scratchTarget.globe2Pos);
       scratchGlobe2TargetPos.x += responsiveOffset2X;
       globe2Group.position.lerp(scratchGlobe2TargetPos, 0.08);
-      globe2Group.position.x += mouseX * 0.12;
-      globe2Group.position.y -= mouseY * 0.09;
       globe2Group.scale.setScalar(scratchTarget.globe2Scale * responsiveScale2);
 
       // Globe 1 Satellites
@@ -1634,9 +1624,6 @@ export const CyberUniverse3D: React.FC<CyberUniverse3DProps> = ({ currentView = 
       const curHazeMat = hazeMesh.material as THREE.ShaderMaterial;
       curHazeMat.uniforms.uTime.value = elapsed;
       curHazeMat.uniforms.uScrollProgress.value = currentScrollProgress;
-
-      deepVoidGroup.position.x = mouseX * 0.02;
-      deepVoidGroup.position.y = -mouseY * 0.015;
 
       if (useActiveBloom) {
         composer.render();
