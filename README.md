@@ -3,7 +3,7 @@
 Modern 3D Cyber Security Web Platform built with React, Vite, Three.js, Lucide Icons, and containerized.
 ---
 
-## 📁 Deployment & Infrastructure Files
+## 📁 Deployment 
 
 | File | Purpose |
 |------|---------|
