@@ -1,6 +1,6 @@
 # CYBRAVION Solutions - 3D Web Application & CI/CD Deployment
 
-Modern 3D Cyber Security Web Platform built with React, Vite, Three.js, Lucide Icons, and containerized with Docker and Jenkins 
+Modern 3D Cyber Security Web Platform built with React, Vite, Three.js, Lucide Icons, and containerized with Docker and Jenkins CI/CD
 
 ---
 
