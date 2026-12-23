@@ -145,8 +145,6 @@ interface DeviceProfile {
   antialias: boolean;
   particleCount: number;
   nodeCount: number;
-  nodeCount2: number;
-  sentinelLimit: number;
 }
 
 function getDeviceProfile(): DeviceProfile {
@@ -160,8 +158,6 @@ function getDeviceProfile(): DeviceProfile {
       antialias: false,
       particleCount: 150,
       nodeCount: 180,
-      nodeCount2: 130,
-      sentinelLimit: 3,
     };
   }
 
@@ -184,8 +180,6 @@ function getDeviceProfile(): DeviceProfile {
       antialias: false,
       particleCount: 85,
       nodeCount: 120,
-      nodeCount2: 90,
-      sentinelLimit: 2,
     };
   }
 
@@ -200,8 +194,6 @@ function getDeviceProfile(): DeviceProfile {
       antialias: false,
       particleCount: 130,
       nodeCount: 160,
-      nodeCount2: 110,
-      sentinelLimit: 3,
     };
   }
 
@@ -216,8 +208,6 @@ function getDeviceProfile(): DeviceProfile {
       antialias: true,
       particleCount: 160,
       nodeCount: 180,
-      nodeCount2: 130,
-      sentinelLimit: 4,
     };
   }
 
@@ -232,8 +222,6 @@ function getDeviceProfile(): DeviceProfile {
       antialias: true,
       particleCount: 250,
       nodeCount: 260,
-      nodeCount2: 200,
-      sentinelLimit: 7,
     };
   }
 
@@ -247,8 +235,6 @@ function getDeviceProfile(): DeviceProfile {
     antialias: true,
     particleCount: 200,
     nodeCount: 220,
-    nodeCount2: 160,
-    sentinelLimit: 5,
   };
 }
 
@@ -694,402 +680,7 @@ export const CyberUniverse3D: React.FC<CyberUniverse3DProps> = ({ currentView = 
     }
 
     // =====================================================================
-    // LAYER 2.2: TWIN PRIMARY CYBER DEFENSE GLOBE (Synchronized Parallax)
-    // =====================================================================
-    const globe2Group = new THREE.Group();
-    universeGroup.add(globe2Group);
-
-    const globe2Radius = 1.90;
-
-    // 1. Outer Geodesic Wireframe Shield for Globe 2
-    const icoGeo2 = new THREE.IcosahedronGeometry(globe2Radius, isLowEnd ? 2 : 3);
-    const wireMat2 = new THREE.MeshBasicMaterial({
-      color: isDarkMode ? 0x60a5fa : 0x2563eb,
-      wireframe: true,
-      transparent: true,
-      opacity: isDarkMode ? 0.11 : 0.07,
-    });
-    const wireSphere2 = new THREE.Mesh(icoGeo2, wireMat2);
-    globe2Group.add(wireSphere2);
-
-    // 2. Inner Hex Shield for Globe 2
-    const innerGeo2 = new THREE.IcosahedronGeometry(globe2Radius * 0.88, 2);
-    const innerMat2 = new THREE.MeshBasicMaterial({
-      color: isDarkMode ? 0x3b82f6 : 0x4f46e5,
-      wireframe: true,
-      transparent: true,
-      opacity: isDarkMode ? 0.09 : 0.05,
-    });
-    const innerSphere2 = new THREE.Mesh(innerGeo2, innerMat2);
-    globe2Group.add(innerSphere2);
-
-    // 3. Adaptive Solid Core for Globe 2
-    const solidCoreGeo2 = new THREE.SphereGeometry(globe2Radius * 0.82, isLowEnd ? 18 : 26, isLowEnd ? 18 : 26);
-    const solidCoreMat2 = new THREE.MeshStandardMaterial({
-      color: isDarkMode ? 0x02040a : 0x0284c7,
-      roughness: isDarkMode ? 0.2 : 0.9,
-      metalness: isDarkMode ? 0.95 : 0.1,
-      transparent: true,
-      opacity: isDarkMode ? 0.12 : 0.03,
-      depthWrite: false,
-    });
-    const solidCore2 = new THREE.Mesh(solidCoreGeo2, solidCoreMat2);
-    globe2Group.add(solidCore2);
-
-    // 3.5 Center Inner Cyber Shield for Globe 2
-    const shieldWidth2 = globe2Radius * 0.72;
-    const shieldHeight2 = globe2Radius * 0.78;
-    const shieldGeo2 = new THREE.PlaneGeometry(shieldWidth2, shieldHeight2);
-    const shieldMat2 = new THREE.MeshBasicMaterial({
-      map: shieldTex,
-      transparent: true,
-      opacity: isDarkMode ? 0.32 : 0.25,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      blending: isDarkMode ? THREE.AdditiveBlending : THREE.NormalBlending,
-    });
-    const shieldMesh2 = new THREE.Mesh(shieldGeo2, shieldMat2);
-    shieldMesh2.onBeforeRender = (_renderer, _scene, cam) => {
-      shieldMesh2.quaternion.copy(cam.quaternion);
-    };
-    globe2Group.add(shieldMesh2);
-
-    // Center Core Light for Globe 2
-    const coreGlowLight2 = new THREE.PointLight(
-      isDarkMode ? 0x3b82f6 : 0x1d4ed8,
-      isDarkMode ? 0.50 : 0.35,
-      globe2Radius * 2.2
-    );
-    globe2Group.add(coreGlowLight2);
-
-    // 4. Point cloud nodes on Globe 2 surface (Adaptive nodes)
-    const nodeCount2 = profile.nodeCount2;
-    const nodePositions2 = new Float32Array(nodeCount2 * 3);
-    const nodeColors2 = new Float32Array(nodeCount2 * 3);
-
-    for (let i = 0; i < nodeCount2; i++) {
-      const phi = Math.acos(-1 + (2 * i) / nodeCount2);
-      const theta = Math.sqrt(nodeCount2 * Math.PI) * phi;
-      const r = globe2Radius * (1 + (Math.random() - 0.5) * 0.03);
-      const x = r * Math.cos(theta) * Math.sin(phi);
-      const y = r * Math.sin(theta) * Math.sin(phi);
-      const z = r * Math.cos(phi);
-
-      nodePositions2[i * 3] = x;
-      nodePositions2[i * 3 + 1] = y;
-      nodePositions2[i * 3 + 2] = z;
-
-      const c = i % 18 === 0 ? orange : i % 2 === 0 ? cyan : blue;
-      nodeColors2[i * 3] = c.r;
-      nodeColors2[i * 3 + 1] = c.g;
-      nodeColors2[i * 3 + 2] = c.b;
-    }
-
-    const nodeGeo2 = new THREE.BufferGeometry();
-    nodeGeo2.setAttribute('position', new THREE.BufferAttribute(nodePositions2, 3));
-    nodeGeo2.setAttribute('color', new THREE.BufferAttribute(nodeColors2, 3));
-    const nodeMat2 = new THREE.PointsMaterial({
-      size: 0.045,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.40,
-      blending: THREE.AdditiveBlending,
-    });
-    const globeNodes2 = new THREE.Points(nodeGeo2, nodeMat2);
-    globe2Group.add(globeNodes2);
-
-    // 5. Orbiting Satellites on Globe 2
-    const satGroup2 = new THREE.Group();
-    globe2Group.add(satGroup2);
-    const satelliteCount2 = isLowEnd ? 2 : isHighEnd ? 5 : 4;
-    const satellites2: THREE.Mesh[] = [];
-    for (let i = 0; i < satelliteCount2; i++) {
-      const isBlueSat = i % 2 === 0;
-      const satMesh2 = new THREE.Mesh(satGeo, isBlueSat ? blueSatMat : orangeSatMat);
-      satellites2.push(satMesh2);
-      satGroup2.add(satMesh2);
-    }
-
-    // 6. Dual Core Inter-Globe Quantum Synapse Laser Beam (GPU Parametric Bezier Spline)
-    const synapseResolution = isLowEnd ? 18 : isHighEnd ? 36 : 24;
-    const bridgeTArray = new Float32Array(synapseResolution + 1);
-    const dummyPosArray = new Float32Array((synapseResolution + 1) * 3);
-    for (let p = 0; p <= synapseResolution; p++) {
-      bridgeTArray[p] = p / synapseResolution;
-    }
-    const dualCoreLineGeo = new THREE.BufferGeometry();
-    dualCoreLineGeo.setAttribute('position', new THREE.BufferAttribute(dummyPosArray, 3));
-    dualCoreLineGeo.setAttribute('aProgress', new THREE.BufferAttribute(bridgeTArray, 1));
-
-    const dualCoreVS = `
-      attribute float aProgress;
-      uniform vec3 uV0;
-      uniform vec3 uV1;
-      uniform vec3 uV2;
-      varying float vProg;
-
-      void main() {
-        vProg = aProgress;
-        float t = aProgress;
-        float omt = 1.0 - t;
-        // Hardware Quadratic Bezier Spline Evaluation
-        vec3 p = omt * omt * uV0 + 2.0 * omt * t * uV1 + t * t * uV2;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-      }
-    `;
-
-    const dualCoreFS = `
-      uniform vec3 uColor;
-      uniform float uOpacity;
-      uniform float uTime;
-      varying float vProg;
-
-      void main() {
-        float pulse = sin(vProg * 14.0 - uTime * 3.5) * 0.35 + 0.65;
-        float alpha = uOpacity * pulse;
-        gl_FragColor = vec4(uColor, alpha);
-      }
-    `;
-
-    const dualCoreLineMat = new THREE.ShaderMaterial({
-      vertexShader: dualCoreVS,
-      fragmentShader: dualCoreFS,
-      uniforms: {
-        uV0: { value: new THREE.Vector3(4.2, 0.20, 0) },
-        uV1: { value: new THREE.Vector3(0.0, 3.4, -1.0) },
-        uV2: { value: new THREE.Vector3(-4.5, 0.40, -3.2) },
-        uColor: { value: new THREE.Color(0x60a5fa) },
-        uOpacity: { value: isDarkMode ? 0.16 : 0.08 },
-        uTime: { value: 0 },
-      },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-
-    const dualCoreLine = new THREE.Line(dualCoreLineGeo, dualCoreLineMat);
-    universeGroup.add(dualCoreLine);
-
-    const dualCorePacketGeo = new THREE.SphereGeometry(0.045, 6, 6);
-    const dualCorePacketMat = new THREE.MeshStandardMaterial({
-      color: 0x38bdf8,
-      emissive: 0x38bdf8,
-      emissiveIntensity: 1.5,
-      transparent: true,
-      opacity: 0.75,
-    });
-    const dualCorePacket = new THREE.Mesh(dualCorePacketGeo, dualCorePacketMat);
-    universeGroup.add(dualCorePacket);
-    let dualCoreProgress = 0;
-
-    // =====================================================================
-    // LAYER 2.5: MULTI-DEPTH SENTINEL GLOBE CONSTELLATION NETWORK
-    // =====================================================================
-    interface SentinelGlobe {
-      group: THREE.Group;
-      basePos: THREE.Vector3;
-      rotSpeedY: number;
-      rotSpeedX: number;
-      wireMesh: THREE.Mesh;
-      innerMesh: THREE.Mesh;
-      depthFactor: number;
-      satellites: THREE.Mesh[];
-    }
-
-    const allSentinelConfigs = [
-      {
-        pos: new THREE.Vector3(-10.5, 5.5, -11.0),
-        scale: 0.32,
-        opacity: isDarkMode ? 0.08 : 0.04,
-        rotY: 0.06,
-        rotX: 0.02,
-        depthFactor: 0.028,
-        hasSatellites: true,
-      },
-      {
-        pos: new THREE.Vector3(-9.8, -5.8, -12.5),
-        scale: 0.28,
-        opacity: isDarkMode ? 0.07 : 0.03,
-        rotY: -0.05,
-        rotX: 0.02,
-        depthFactor: 0.022,
-        hasSatellites: true,
-      },
-      {
-        pos: new THREE.Vector3(11.0, 5.2, -13.0),
-        scale: 0.30,
-        opacity: isDarkMode ? 0.07 : 0.03,
-        rotY: -0.04,
-        rotX: 0.03,
-        depthFactor: 0.020,
-        hasSatellites: false,
-      },
-      {
-        pos: new THREE.Vector3(10.2, -5.6, -14.0),
-        scale: 0.26,
-        opacity: isDarkMode ? 0.06 : 0.03,
-        rotY: 0.04,
-        rotX: -0.02,
-        depthFactor: 0.016,
-        hasSatellites: false,
-      },
-      {
-        pos: new THREE.Vector3(0.0, 7.8, -17.5),
-        scale: 0.22,
-        opacity: isDarkMode ? 0.05 : 0.02,
-        rotY: 0.03,
-        rotX: 0.01,
-        depthFactor: 0.012,
-        hasSatellites: false,
-      },
-      {
-        pos: new THREE.Vector3(1.5, -8.2, -18.5),
-        scale: 0.20,
-        opacity: isDarkMode ? 0.04 : 0.02,
-        rotY: -0.03,
-        rotX: 0.01,
-        depthFactor: 0.010,
-        hasSatellites: false,
-      },
-      {
-        pos: new THREE.Vector3(-14.0, 0.5, -16.5),
-        scale: 0.22,
-        opacity: isDarkMode ? 0.05 : 0.02,
-        rotY: 0.05,
-        rotX: -0.01,
-        depthFactor: 0.012,
-        hasSatellites: true,
-      },
-    ];
-
-    const sentinelConfigs = allSentinelConfigs.slice(0, profile.sentinelLimit);
-    const sentinelGlobes: SentinelGlobe[] = [];
-
-    sentinelConfigs.forEach((cfg) => {
-      const sGroup = new THREE.Group();
-      sGroup.position.copy(cfg.pos);
-      sGroup.scale.setScalar(cfg.scale);
-      universeGroup.add(sGroup);
-
-      const sWireMat = new THREE.MeshBasicMaterial({
-        color: isDarkMode ? 0x3b82f6 : 0x1d4ed8,
-        wireframe: true,
-        transparent: true,
-        opacity: cfg.opacity * 0.75,
-      });
-      const sWire = new THREE.Mesh(icoGeo, sWireMat);
-      sGroup.add(sWire);
-
-      const sInnerMat = new THREE.MeshBasicMaterial({
-        color: isDarkMode ? 0x2563eb : 0x4f46e5,
-        wireframe: true,
-        transparent: true,
-        opacity: cfg.opacity * 0.50,
-      });
-      const sInner = new THREE.Mesh(innerGeo, sInnerMat);
-      sGroup.add(sInner);
-
-      const sNodeMat = new THREE.PointsMaterial({
-        size: 0.038,
-        vertexColors: true,
-        transparent: true,
-        opacity: cfg.opacity * 1.4,
-        blending: THREE.AdditiveBlending,
-      });
-      const sNodes = new THREE.Points(nodeGeo, sNodeMat);
-      sGroup.add(sNodes);
-
-      const sShieldMat = new THREE.MeshBasicMaterial({
-        map: shieldTex,
-        transparent: true,
-        opacity: isDarkMode ? Math.min(0.26, cfg.opacity * 1.8) : cfg.opacity * 1.2,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        blending: isDarkMode ? THREE.AdditiveBlending : THREE.NormalBlending,
-      });
-      const sShield = new THREE.Mesh(shieldGeo, sShieldMat);
-      sShield.onBeforeRender = (_renderer, _scene, cam) => {
-        sShield.quaternion.copy(cam.quaternion);
-      };
-      sGroup.add(sShield);
-
-      const sCoreLight = new THREE.PointLight(
-        isDarkMode ? 0x3b82f6 : 0x1d4ed8,
-        cfg.opacity * 2.0,
-        globeRadius * 2.0
-      );
-      sGroup.add(sCoreLight);
-
-      const sSats: THREE.Mesh[] = [];
-      if (cfg.hasSatellites) {
-        const satLimit = isLowEnd ? 1 : 2;
-        for (let s = 0; s < satLimit; s++) {
-          const sSat = new THREE.Mesh(satGeo, blueSatMat);
-          sSats.push(sSat);
-          sGroup.add(sSat);
-        }
-      }
-
-      sentinelGlobes.push({
-        group: sGroup,
-        basePos: cfg.pos.clone(),
-        rotSpeedY: cfg.rotY,
-        rotSpeedX: cfg.rotX,
-        wireMesh: sWire,
-        innerMesh: sInner,
-        depthFactor: cfg.depthFactor,
-        satellites: sSats,
-      });
-    });
-
-    // Inter-Globe Constellation Data Backbone Laser Beams
-    interface InterNodeBeam {
-      curve: THREE.QuadraticBezierCurve3;
-      arcLine: THREE.Line;
-      packetMesh: THREE.Mesh;
-      progress: number;
-      speed: number;
-    }
-
-    const interNodeBeams: InterNodeBeam[] = [];
-    sentinelConfigs.forEach((cfg, idx) => {
-      const start = new THREE.Vector3(2.8, 0.15, 0);
-      const end = cfg.pos.clone();
-      const mid = start.clone().add(end).multiplyScalar(0.5).add(new THREE.Vector3(0, 1.0, 1.2));
-      const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
-      const pts = curve.getPoints(isLowEnd ? 16 : isHighEnd ? 32 : 24);
-      const bGeo = new THREE.BufferGeometry().setFromPoints(pts);
-      const bMat = new THREE.LineBasicMaterial({
-        color: 0x3b82f6,
-        transparent: true,
-        opacity: isDarkMode ? 0.06 : 0.03,
-        blending: THREE.AdditiveBlending,
-      });
-      const arcLine = new THREE.Line(bGeo, bMat);
-      universeGroup.add(arcLine);
-
-      const pGeo = new THREE.SphereGeometry(0.04, 6, 6);
-      const pMat = new THREE.MeshStandardMaterial({
-        color: 0x60a5fa,
-        emissive: 0x60a5fa,
-        emissiveIntensity: 1.2,
-        transparent: true,
-        opacity: 0.6,
-      });
-      const packetMesh = new THREE.Mesh(pGeo, pMat);
-      universeGroup.add(packetMesh);
-
-      interNodeBeams.push({
-        curve,
-        arcLine,
-        packetMesh,
-        progress: 0.25 * idx,
-        speed: 0.002 + idx * 0.0008,
-      });
-    });
-
-    // =====================================================================
-    // VOLUMETRIC GLOW AURA (radial gradient)
+    // LAYER 3: VOLUMETRIC GLOW AURA (radial gradient)
     // =====================================================================
     const glowVS = `
       varying vec2 vUv;
@@ -1151,78 +742,56 @@ export const CyberUniverse3D: React.FC<CyberUniverse3DProps> = ({ currentView = 
         scroll: 0.0,
         pos: new THREE.Vector3(0, 0.2, 9.2),
         look: new THREE.Vector3(0.0, 0, 0),
-        globePos: new THREE.Vector3(4.2, 0.20, 0.0),
-        globeScale: 1.0,
-        globe2Pos: new THREE.Vector3(-4.5, 0.40, -3.2),
-        globe2Scale: 0.92,
+        globePos: new THREE.Vector3(3.8, 0.20, 0.0),
+        globeScale: 1.05,
       },
       {
         scroll: 0.25,
         pos: new THREE.Vector3(1.8, -0.4, 6.5),
         look: new THREE.Vector3(0.6, 0, 0),
-        globePos: new THREE.Vector3(4.6, -0.4, -1.8),
+        globePos: new THREE.Vector3(4.2, -0.4, -1.8),
         globeScale: 0.95,
-        globe2Pos: new THREE.Vector3(-4.8, 0.8, -4.0),
-        globe2Scale: 0.86,
       },
       {
         scroll: 0.50,
         pos: new THREE.Vector3(-1.8, -0.4, 5.5),
         look: new THREE.Vector3(-0.6, -0.5, -2),
-        globePos: new THREE.Vector3(-4.4, -0.6, -2.5),
-        globeScale: 0.85,
-        globe2Pos: new THREE.Vector3(4.4, 0.6, -4.5),
-        globe2Scale: 0.80,
+        globePos: new THREE.Vector3(-4.0, -0.6, -2.5),
+        globeScale: 0.90,
       },
       {
         scroll: 0.75,
         pos: new THREE.Vector3(0, 2.5, 6.8),
         look: new THREE.Vector3(0, 1.0, -4.0),
-        globePos: new THREE.Vector3(4.2, 1.4, -3.8),
-        globeScale: 0.80,
-        globe2Pos: new THREE.Vector3(-4.2, -1.4, -5.2),
-        globe2Scale: 0.75,
+        globePos: new THREE.Vector3(3.8, 1.4, -3.8),
+        globeScale: 0.85,
       },
       {
         scroll: 1.0,
         pos: new THREE.Vector3(0, 0, 6.0),
         look: new THREE.Vector3(0, 0, 0),
-        globePos: new THREE.Vector3(4.0, 0.1, -1.8),
-        globeScale: 0.85,
-        globe2Pos: new THREE.Vector3(-4.2, 0.4, -3.6),
-        globe2Scale: 0.80,
+        globePos: new THREE.Vector3(3.6, 0.1, -1.8),
+        globeScale: 0.90,
       },
     ];
 
     let currentScrollProgress = 0;
     let targetScrollProgress = 0;
-    let mouseX = 0;
-    let mouseY = 0;
-    let targetMouseX = 0;
-    let targetMouseY = 0;
 
     let responsiveScale1 = 1.0;
-    let responsiveScale2 = 0.90;
     let responsiveOffset1X = 0;
-    let responsiveOffset2X = 0;
 
     const updateResponsiveFactors = () => {
       const w = window.innerWidth;
       if (w < 640) {
-        responsiveScale1 = 0.62;
-        responsiveScale2 = 0.50;
-        responsiveOffset1X = -0.5;
-        responsiveOffset2X = 0.4;
+        responsiveScale1 = 0.65;
+        responsiveOffset1X = 0;
       } else if (w < 1024) {
-        responsiveScale1 = 0.80;
-        responsiveScale2 = 0.70;
-        responsiveOffset1X = -0.25;
-        responsiveOffset2X = 0.2;
+        responsiveScale1 = 0.82;
+        responsiveOffset1X = -0.2;
       } else {
         responsiveScale1 = 1.0;
-        responsiveScale2 = 0.90;
         responsiveOffset1X = 0;
-        responsiveOffset2X = 0;
       }
     };
     updateResponsiveFactors();
@@ -1249,18 +818,12 @@ export const CyberUniverse3D: React.FC<CyberUniverse3DProps> = ({ currentView = 
     const currentCameraLook = new THREE.Vector3(0.5, 0, 0);
 
     const scratchGlobe1TargetPos = new THREE.Vector3();
-    const scratchGlobe2TargetPos = new THREE.Vector3();
-    const scratchG1World = new THREE.Vector3();
-    const scratchG2World = new THREE.Vector3();
-    const scratchMidBridge = new THREE.Vector3();
 
     const scratchTarget = {
       pos: new THREE.Vector3(),
       look: new THREE.Vector3(),
       globePos: new THREE.Vector3(),
       globeScale: 1.0,
-      globe2Pos: new THREE.Vector3(),
-      globe2Scale: 1.0,
     };
 
     const markInteraction = () => {
@@ -1276,8 +839,6 @@ export const CyberUniverse3D: React.FC<CyberUniverse3DProps> = ({ currentView = 
         scratchTarget.look.copy(last.look);
         scratchTarget.globePos.copy(last.globePos);
         scratchTarget.globeScale = last.globeScale;
-        scratchTarget.globe2Pos.copy(last.globe2Pos);
-        scratchTarget.globe2Scale = last.globe2Scale;
         return;
       }
 
@@ -1287,8 +848,6 @@ export const CyberUniverse3D: React.FC<CyberUniverse3DProps> = ({ currentView = 
         scratchTarget.look.copy(first.look);
         scratchTarget.globePos.copy(first.globePos);
         scratchTarget.globeScale = first.globeScale;
-        scratchTarget.globe2Pos.copy(first.globe2Pos);
-        scratchTarget.globe2Scale = first.globe2Scale;
         return;
       }
 
@@ -1311,8 +870,6 @@ export const CyberUniverse3D: React.FC<CyberUniverse3DProps> = ({ currentView = 
       scratchTarget.look.lerpVectors(p1.look, p2.look, easeT);
       scratchTarget.globePos.lerpVectors(p1.globePos, p2.globePos, easeT);
       scratchTarget.globeScale = THREE.MathUtils.lerp(p1.globeScale, p2.globeScale, easeT);
-      scratchTarget.globe2Pos.lerpVectors(p1.globe2Pos, p2.globe2Pos, easeT);
-      scratchTarget.globe2Scale = THREE.MathUtils.lerp(p1.globe2Scale, p2.globe2Scale, easeT);
     };
 
     const wakeUpLoop = () => {
@@ -1511,17 +1068,6 @@ export const CyberUniverse3D: React.FC<CyberUniverse3DProps> = ({ currentView = 
       globeGroup.position.lerp(scratchGlobe1TargetPos, 0.08);
       globeGroup.scale.setScalar(scratchTarget.globeScale * responsiveScale1);
 
-      // --- Globe 2 (Twin Defense Core) Animation & Sync ---
-      globe2Group.rotation.y = elapsed * 0.08 + currentScrollProgress * Math.PI;
-      globe2Group.rotation.x = currentScrollProgress * 0.4;
-      wireSphere2.rotation.x = -elapsed * 0.035;
-      innerSphere2.rotation.y = elapsed * 0.05;
-
-      scratchGlobe2TargetPos.copy(scratchTarget.globe2Pos);
-      scratchGlobe2TargetPos.x += responsiveOffset2X;
-      globe2Group.position.lerp(scratchGlobe2TargetPos, 0.08);
-      globe2Group.scale.setScalar(scratchTarget.globe2Scale * responsiveScale2);
-
       // Globe 1 Satellites
       satellites.forEach((sat, i) => {
         const satAngle = elapsed * (0.30 + i * 0.06) + (i * Math.PI) / 3.5;
@@ -1535,41 +1081,6 @@ export const CyberUniverse3D: React.FC<CyberUniverse3DProps> = ({ currentView = 
         sat.rotation.y += 0.04;
       });
 
-      // Globe 2 Satellites
-      satellites2.forEach((sat, i) => {
-        const satAngle = elapsed * (0.28 + i * 0.07) + (i * Math.PI) / 2.5;
-        const satRadius = globe2Radius * (1.25 + (i % 2) * 0.2);
-        sat.position.set(
-          Math.cos(satAngle) * satRadius,
-          Math.sin(satAngle * 1.2) * (satRadius * 0.5),
-          Math.sin(satAngle) * satRadius
-        );
-        sat.rotation.x += 0.03;
-        sat.rotation.y += 0.04;
-      });
-
-      // Update Dual-Core Quantum Synapse Bridge (Zero CPU buffer uploads, pure GPU uniforms)
-      dualCoreProgress = (dualCoreProgress + 0.005) % 1;
-      scratchG1World.copy(globeGroup.position);
-      scratchG2World.copy(globe2Group.position);
-      scratchMidBridge.copy(scratchG1World).add(scratchG2World).multiplyScalar(0.5);
-      scratchMidBridge.y += 3.2;
-      scratchMidBridge.z -= 0.5;
-
-      dualCoreLineMat.uniforms.uV0.value.copy(scratchG1World);
-      dualCoreLineMat.uniforms.uV1.value.copy(scratchMidBridge);
-      dualCoreLineMat.uniforms.uV2.value.copy(scratchG2World);
-      dualCoreLineMat.uniforms.uTime.value = elapsed;
-
-      // Analytical Bezier position for packet (No getPointAt / geometry recalculation)
-      const pT = dualCoreProgress;
-      const omT = 1.0 - pT;
-      dualCorePacket.position.set(
-        omT * omT * scratchG1World.x + 2.0 * omT * pT * scratchMidBridge.x + pT * pT * scratchG2World.x,
-        omT * omT * scratchG1World.y + 2.0 * omT * pT * scratchMidBridge.y + pT * pT * scratchG2World.y,
-        omT * omT * scratchG1World.z + 2.0 * omT * pT * scratchMidBridge.z + pT * pT * scratchG2World.z
-      );
-
       // ── Animated Data-Stream Packets (Globe 1) ──
       dataStreams.forEach((stream) => {
         stream.packets.forEach((packet) => {
@@ -1582,40 +1093,9 @@ export const CyberUniverse3D: React.FC<CyberUniverse3DProps> = ({ currentView = 
         });
       });
 
-      // ── Sentinel Globes Constellation Animation ──
-      sentinelGlobes.forEach((sg, i) => {
-        sg.group.rotation.y = elapsed * sg.rotSpeedY + currentScrollProgress * 0.4;
-        sg.group.rotation.x = elapsed * sg.rotSpeedX;
-        sg.wireMesh.rotation.y = -elapsed * 0.03;
-        sg.innerMesh.rotation.x = elapsed * 0.02;
-
-        sg.group.position.x = sg.basePos.x + mouseX * sg.depthFactor * 16;
-        sg.group.position.y = sg.basePos.y - mouseY * sg.depthFactor * 12 + Math.sin(elapsed * 0.6 + i * 1.5) * 0.12;
-
-        sg.satellites.forEach((sat, si) => {
-          const sAngle = elapsed * (0.35 + si * 0.10) + (si * Math.PI) / 1.5;
-          const sRad = globeRadius * (1.25 + si * 0.18);
-          sat.position.set(
-            Math.cos(sAngle) * sRad,
-            Math.sin(sAngle * 1.2) * (sRad * 0.45),
-            Math.sin(sAngle) * sRad
-          );
-          sat.rotation.x += 0.03;
-        });
-      });
-
-      // ── Inter-Globe Data Stream Packets ──
-      interNodeBeams.forEach((beam) => {
-        beam.progress += beam.speed;
-        if (beam.progress > 1) beam.progress -= 1;
-        const pt = beam.curve.getPointAt(beam.progress);
-        beam.packetMesh.position.copy(pt);
-      });
-
-      // ── Volumetric Glow Gradient & Core Lights Update ──
+      // ── Volumetric Glow Gradient & Core Light Update ──
       glowMat.uniforms.uTime.value = elapsed;
       coreGlowLight.intensity = (isDarkMode ? 0.65 : 0.45) + Math.sin(elapsed * 2.0) * 0.10;
-      coreGlowLight2.intensity = (isDarkMode ? 0.50 : 0.35) + Math.sin(elapsed * 2.0 + 1.0) * 0.08;
 
       // ── Zero-CPU Flow-Field Particle Update (Pure GPU Procedural Vertex Shader) ──
       particleMat.uniforms.uTime.value = elapsed;

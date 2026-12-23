@@ -133,7 +133,6 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const [formStatus, setFormStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [selectedTrackFilter, setSelectedTrackFilter] = useState<string>('ALL');
-  const [trackLayoutMode, setTrackLayoutMode] = useState<'honeycomb' | 'grid'>('honeycomb');
 
   const handleTrainingInquiry = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -490,146 +489,48 @@ export const TrainingPage: React.FC<TrainingPageProps> = ({
               </p>
             </div>
 
-            {/* Interactive Controls: Category Filter & Layout Switcher */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-10 max-w-5xl mx-auto">
-              {/* Category Filter Pills */}
-              <div className="flex items-center gap-1.5 p-1 rounded-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] overflow-x-auto max-w-full">
-                {trackFilterCategories.map((filter) => (
-                  <button
-                    key={filter.id}
-                    onClick={() => {
-                      cyberAudio.playClick();
-                      setSelectedTrackFilter(filter.id);
-                    }}
-                    className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                      selectedTrackFilter === filter.id
-                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-[0_0_15px_rgba(37,99,235,0.35)] border border-blue-400/30'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-200/50 dark:hover:bg-white/[0.06]'
-                    }`}
-                  >
-                    {filter.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Layout Mode Pill Switcher */}
-              <div className="flex items-center gap-1 p-1 rounded-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] shrink-0">
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap items-center justify-center gap-2 mb-10 max-w-5xl mx-auto">
+              {trackFilterCategories.map((filter) => (
                 <button
+                  key={filter.id}
                   onClick={() => {
                     cyberAudio.playClick();
-                    setTrackLayoutMode('honeycomb');
+                    setSelectedTrackFilter(filter.id);
                   }}
-                  title="Honeycomb Cluster Layout"
-                  aria-label="Honeycomb Cluster Layout"
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                    trackLayoutMode === 'honeycomb'
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                    selectedTrackFilter === filter.id
                       ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-[0_0_15px_rgba(37,99,235,0.35)] border border-blue-400/30'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-200/50 dark:hover:bg-white/[0.06] border border-transparent'
                   }`}
                 >
-                  <Hexagon size={13} aria-hidden={true} />
-                  <span className="hidden sm:inline">Honeycomb</span>
+                  {filter.label}
                 </button>
-                <button
-                  onClick={() => {
-                    cyberAudio.playClick();
-                    setTrackLayoutMode('grid');
-                  }}
-                  title="Matrix Grid Layout"
-                  aria-label="Matrix Grid Layout"
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                    trackLayoutMode === 'grid'
-                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-[0_0_15px_rgba(37,99,235,0.35)] border border-blue-400/30'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400'
-                  }`}
-                >
-                  <LayoutGrid size={13} aria-hidden={true} />
-                  <span className="hidden sm:inline">Matrix</span>
-                </button>
-              </div>
+              ))}
             </div>
 
-            {/* Polygon Cards Presentation */}
-            {trackLayoutMode === 'honeycomb' && selectedTrackFilter === 'ALL' ? (
-              /* Honeycomb Cluster for 6 Tracks (Row 1: 3, Row 2: 2 nestled, Row 3: 1 nestled) */
-              <div className="flex flex-col items-center w-full">
-                {/* Top Row: 3 Hexagons */}
-                <div className="flex flex-wrap lg:flex-nowrap justify-center gap-6 z-10 w-full max-w-6xl">
-                  {displayedTracks.slice(0, 3).map((track) => (
-                    <PolygonHexCard
-                      key={track.title}
-                      title={track.title}
-                      tag={track.tag}
-                      subtitle={`${track.badge} • ${track.duration}`}
-                      desc={track.desc}
-                      icon={track.icon}
-                      image={track.image}
-                      actionLabel=">"
-                      onAction={() => handleTrackClick(track)}
-                      isDarkMode={isDarkMode}
-                      glowColor={track.glow}
-                    />
-                  ))}
-                </div>
-
-                {/* Middle Row: 2 Hexagons nestled in the valleys of Row 1 */}
-                <div className="flex flex-wrap lg:flex-nowrap justify-center gap-6 lg:-mt-16 z-20 w-full max-w-4xl">
-                  {displayedTracks.slice(3, 5).map((track) => (
-                    <PolygonHexCard
-                      key={track.title}
-                      title={track.title}
-                      tag={track.tag}
-                      subtitle={`${track.badge} • ${track.duration}`}
-                      desc={track.desc}
-                      icon={track.icon}
-                      image={track.image}
-                      actionLabel=">"
-                      onAction={() => handleTrackClick(track)}
-                      isDarkMode={isDarkMode}
-                      glowColor={track.glow}
-                    />
-                  ))}
-                </div>
-
-                {/* Bottom Row: 1 Hexagon nestled center in the valley of Row 2 */}
-                <div className="flex flex-wrap lg:flex-nowrap justify-center gap-6 lg:-mt-16 z-30 w-full max-w-xl">
-                  {displayedTracks.slice(5, 6).map((track) => (
-                    <PolygonHexCard
-                      key={track.title}
-                      title={track.title}
-                      tag={track.tag}
-                      subtitle={`${track.badge} • ${track.duration}`}
-                      desc={track.desc}
-                      icon={track.icon}
-                      image={track.image}
-                      actionLabel=">"
-                      onAction={() => handleTrackClick(track)}
-                      isDarkMode={isDarkMode}
-                      glowColor={track.glow}
-                    />
-                  ))}
-                </div>
-              </div>
-            ) : (
-              /* Responsive Matrix Grid */
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-items-center max-w-6xl mx-auto">
-                {displayedTracks.map((track) => (
+            {/* Square Cards Presentation */}
+            <div className="flex flex-wrap justify-center items-stretch gap-6 sm:gap-8 max-w-7xl mx-auto">
+              {displayedTracks.map((track) => (
+                <div
+                  key={track.title}
+                  className="w-full sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.5rem)] max-w-[380px] flex"
+                >
                   <PolygonHexCard
-                    key={track.title}
                     title={track.title}
                     tag={track.tag}
                     subtitle={`${track.badge} • ${track.duration}`}
                     desc={track.desc}
                     icon={track.icon}
                     image={track.image}
-                    actionLabel=">"
+                    actionLabel="View Curriculum"
                     onAction={() => handleTrackClick(track)}
                     isDarkMode={isDarkMode}
                     glowColor={track.glow}
                   />
-                ))}
-              </div>
-            )}
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 

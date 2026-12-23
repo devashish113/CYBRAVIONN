@@ -5,17 +5,13 @@ import {
   ShieldCheck, 
   Radar, 
   Lock, 
-  Globe, 
   Brain, 
   FileText, 
   Sun, 
   Moon, 
-  ArrowRight, 
-  CornerDownLeft, 
   ExternalLink,
   Zap,
   Sparkles,
-  Command,
   X,
   Phone,
   HelpCircle,
@@ -346,31 +342,31 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return (
     <AnimatePresence>
-      <div 
+      <div
         data-lenis-prevent="true"
         onClick={() => {
           cyberAudio.playClick();
           onClose();
         }}
-        className="fixed inset-0 z-[100] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-2xl cursor-pointer"
-        aria-label="Click background to close"
+        className="fixed inset-0 z-[100] flex items-start justify-center pt-20 sm:pt-24 px-4 bg-black/20 backdrop-blur-[2px]"
+        aria-label="Close search"
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: -10 }}
+          initial={{ opacity: 0, scale: 0.97, y: -6 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: -10 }}
-          transition={{ duration: 0.18 }}
+          exit={{ opacity: 0, scale: 0.97, y: -6 }}
+          transition={{ duration: 0.15 }}
           onClick={(e) => e.stopPropagation()}
-          className={`w-full max-w-2xl rounded-3xl border shadow-2xl overflow-hidden relative flex flex-col max-h-[75vh] cursor-default ${
+          className={`w-full max-w-lg rounded-2xl border shadow-xl overflow-hidden flex flex-col max-h-[60vh] ${
             isDarkMode
-              ? 'bg-[#090d18]/95 border-stone-800 text-stone-100 shadow-[0_30px_90px_rgba(0,0,0,0.9)]'
-              : 'bg-white border-slate-200 text-slate-900 shadow-[0_30px_90px_rgba(0,0,0,0.2)]'
+              ? 'bg-[#0b1222]/95 border-slate-700/80 text-stone-100 shadow-black/60 backdrop-blur-xl'
+              : 'bg-white/95 border-slate-200 text-slate-900 shadow-slate-900/15 backdrop-blur-xl'
           }`}
           onKeyDown={handleKeyDown}
         >
-          {/* Top Search Input Bar with Clear Go Back / Close Button */}
-          <div className="p-4 sm:p-5 flex items-center gap-3 border-b border-slate-200 dark:border-stone-800/90 relative">
-            <Search size={20} className="text-blue-500 shrink-0" />
+          {/* Simple Search Input Bar */}
+          <div className="px-4 py-3.5 flex items-center gap-3 border-b border-slate-200/80 dark:border-slate-800">
+            <Search size={18} className="text-blue-500 shrink-0" />
             <input
               ref={inputRef}
               type="text"
@@ -379,41 +375,28 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 setQuery(e.target.value);
                 setSelectedIndex(0);
               }}
-              placeholder="Search capabilities, diagnostic tools, products, or standards..."
-              className="w-full bg-transparent text-sm sm:text-base outline-none placeholder:text-slate-400 dark:placeholder:text-stone-500"
+              placeholder="Search services, products, or pages..."
+              className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-stone-200"
-                aria-label="Clear search input"
-              >
-                <X size={16} />
-              </button>
-            )}
-
-            {/* Clear Go Back / Close Button */}
             <button
               type="button"
               onClick={() => {
                 cyberAudio.playClick();
-                onClose();
+                if (query) {
+                  setQuery('');
+                } else {
+                  onClose();
+                }
               }}
-              className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-stone-800/90 dark:hover:bg-stone-750 text-slate-700 dark:text-stone-200 hover:text-red-600 dark:hover:text-orange-400 border border-slate-300 dark:border-stone-700 text-xs font-semibold tracking-wider transition-all cursor-pointer shrink-0 shadow-sm"
-              aria-label="Close and go back"
-              title="Close modal (Esc)"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
+              aria-label={query ? 'Clear search' : 'Close search'}
             >
-              <X size={16} className="text-red-500 dark:text-orange-400" />
-              <span>Go Back</span>
-              <kbd className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-stone-900 text-slate-600 dark:text-stone-400 border border-slate-300 dark:border-stone-700 ml-1">
-                ESC
-              </kbd>
+              <X size={16} />
             </button>
           </div>
 
-          {/* Results List */}
-          <div className="overflow-y-auto p-2 sm:p-3 space-y-1 flex-1">
+          {/* Simple Results List */}
+          <div className="overflow-y-auto p-2 space-y-0.5 flex-1">
             {filteredItems.length > 0 ? (
               filteredItems.map((item, idx) => {
                 const isSelected = selectedIndex === idx;
@@ -426,86 +409,37 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       item.action();
                     }}
                     onMouseEnter={() => setSelectedIndex(idx)}
-                    className={`w-full p-3 rounded-2xl text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${
+                    className={`w-full px-3 py-2.5 rounded-xl text-left flex items-center gap-3 transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-blue-600/10 dark:bg-blue-500/15 border border-blue-500/40 text-blue-600 dark:text-blue-400'
-                        : 'hover:bg-slate-100 dark:hover:bg-white/[0.03] border border-transparent text-slate-700 dark:text-stone-300'
+                        ? 'bg-blue-600/10 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400'
+                        : 'hover:bg-slate-100 dark:hover:bg-white/[0.04] text-slate-700 dark:text-slate-300'
                     }`}
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div className={`p-2.5 rounded-xl shrink-0 ${
-                        isSelected 
-                          ? 'bg-blue-500 text-white shadow-sm' 
-                          : 'bg-slate-100 dark:bg-stone-800 text-slate-600 dark:text-stone-400'
-                      }`}>
-                        <ItemIcon size={18} />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs uppercase font-mono tracking-widest text-slate-400 dark:text-stone-500 text-[10px]">
-                            {item.category}
-                          </span>
-                          {item.badge && (
-                            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30">
-                              {item.badge}
-                            </span>
-                          )}
-                        </div>
-                        <div className="font-semibold text-sm text-slate-900 dark:text-white truncate">
-                          {item.title}
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-stone-400 truncate font-light">
-                          {item.subtitle}
-                        </div>
-                      </div>
+                    <div
+                      className={`p-2 rounded-lg shrink-0 ${
+                        isSelected
+                          ? 'bg-blue-500 text-white'
+                          : 'bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      <ItemIcon size={16} />
                     </div>
-
-                    <div className="hidden sm:flex items-center gap-1.5 shrink-0">
-                      {isSelected && (
-                        <span className="text-[10px] font-mono text-blue-500 flex items-center gap-1">
-                          <span>Select</span>
-                          <CornerDownLeft size={12} />
-                        </span>
-                      )}
+                    <div className="min-w-0 flex-1">
+                      <div className="font-medium text-sm text-slate-900 dark:text-white truncate">
+                        {item.title}
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                        {item.subtitle}
+                      </div>
                     </div>
                   </button>
                 );
               })
             ) : (
-              <div className="text-center py-12 text-slate-400 dark:text-stone-500">
-                <Search size={32} className="mx-auto mb-3 opacity-40" />
-                <p className="text-sm font-semibold">No capabilities found for "{query}"</p>
-                <p className="text-xs mt-1 font-light">Try searching for "GRC", "VAPT", "Sovereign AI", or "Audit".</p>
+              <div className="text-center py-8 text-slate-400 dark:text-slate-500">
+                <p className="text-sm font-medium">No results for "{query}"</p>
               </div>
             )}
-          </div>
-
-          {/* Footer Shortcuts & Dismiss Button */}
-          <div className="p-3 px-5 border-t border-slate-200 dark:border-stone-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-stone-500 font-mono">
-            <div className="flex items-center gap-3">
-              <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-stone-800 border border-slate-200 dark:border-stone-700">↑</kbd>
-                <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-stone-800 border border-slate-200 dark:border-stone-700">↓</kbd>
-                Navigate
-              </span>
-              <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-stone-800 border border-slate-200 dark:border-stone-700">↵</kbd>
-                Execute
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  cyberAudio.playClick();
-                  onClose();
-                }}
-                className="hover:text-red-500 dark:hover:text-orange-400 font-sans font-medium underline underline-offset-2 cursor-pointer transition-colors"
-              >
-                Cancel / Close
-              </button>
-              <span className="hidden sm:inline-block">CYBRAVION Command Engine</span>
-            </div>
           </div>
         </motion.div>
       </div>
